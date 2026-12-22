@@ -16,6 +16,7 @@ public final class ResidentRenderer
 
     public static final class State extends HumanoidRenderState {
         boolean female;
+        boolean child;
         int skin;
     }
 
@@ -26,6 +27,10 @@ public final class ResidentRenderer
         super(context, new HumanoidModel<>(context.bakeLayer(ModelLayers.PLAYER)), 0.5F);
         wide = model;
         slim = new HumanoidModel<>(context.bakeLayer(ModelLayers.PLAYER_SLIM));
+        addLayer(new ChestLayer<>(this, new ChestLayer.Source<State>() {
+            @Override public int size(State state) { return state.female && !state.child ? 2 : 0; }
+            @Override public Identifier texture(State state) { return getTextureLocation(state); }
+        }));
     }
 
     @Override
@@ -36,6 +41,7 @@ public final class ResidentRenderer
         super.extractRenderState(entity, state, partialTick);
         state.female = entity.female();
         state.skin = entity.skin();
+        state.child = entity.child();
     }
 
     @Override

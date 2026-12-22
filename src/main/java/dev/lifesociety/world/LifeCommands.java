@@ -34,7 +34,17 @@ public final class LifeCommands {
                     return n;
                 }));
             }
+            LiteralArgumentBuilder<CommandSourceStack> natural = Commands.literal("natural")
+                    .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS));
+            for (String value : new String[] {"on", "off"}) {
+                natural.then(Commands.literal(value).executes(ctx -> {
+                    Natural.setEnabled(ctx.getSource().getServer(), value.equals("on"));
+                    reply(ctx.getSource(), "Естественные поселения: " + value);
+                    return 1;
+                }));
+            }
             dispatcher.register(Commands.literal("life")
+                    .then(natural)
                     .then(gender)
                     .then(settlement)
                     .then(Commands.literal("info").executes(ctx -> {

@@ -1,0 +1,11 @@
+{
+  "required": true,
+  "package": "dev.lifesociety.client.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "AvatarScaleMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

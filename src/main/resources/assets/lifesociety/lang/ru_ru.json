@@ -2,5 +2,6 @@
   "screen.lifesociety.gender": "Выберите пол персонажа",
   "gender.lifesociety.male": "Мужской",
   "gender.lifesociety.female": "Женский",
-  "entity.lifesociety.resident": "Житель"
+  "entity.lifesociety.resident": "Житель",
+  "key.lifesociety.menu": "Меню персонажа"
 }

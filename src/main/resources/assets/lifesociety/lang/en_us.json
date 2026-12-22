@@ -2,5 +2,6 @@
   "screen.lifesociety.gender": "Choose your character's gender",
   "gender.lifesociety.male": "Male",
   "gender.lifesociety.female": "Female",
-  "entity.lifesociety.resident": "Resident"
+  "entity.lifesociety.resident": "Resident",
+  "key.lifesociety.menu": "Character menu"
 }

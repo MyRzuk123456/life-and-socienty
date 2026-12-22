@@ -1,6 +1,11 @@
 package dev.lifesociety.net;
 
+import dev.lifesociety.GenderData;
+import dev.lifesociety.Look;
 import dev.lifesociety.core.*;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import dev.lifesociety.world.Resident;
 import dev.lifesociety.world.World;
 import java.util.Random;
@@ -18,8 +23,20 @@ public final class Menu {
     public static void init() {
         PayloadTypeRegistry.clientboundPlay().register(OpenMenuPayload.TYPE, OpenMenuPayload.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(ActionPayload.TYPE, ActionPayload.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(LookPayload.TYPE, LookPayload.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(FamilyPayload.TYPE, FamilyPayload.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(LookPayload.TYPE, (payload, context) -> {
+            ServerPlayer player = context.player();
+            player.setAttached(GenderData.FEMALE, payload.female());
+            player.setAttached(GenderData.LOOK, Look.unpack(payload.look()).pack());
+            World.player(player);
+        });
         ServerPlayNetworking.registerGlobalReceiver(ActionPayload.TYPE, (payload, context) -> {
             ServerPlayer player = context.player();
+            if (payload.code() == ActionPayload.FAMILY && payload.entityId() < 0) {
+                family(player, World.player(player));
+                return;
+            }
             if (player.level().getEntity(payload.entityId()) instanceof Resident npc
                     && npc.isAlive() && player.distanceToSqr(npc) <= 64) {
                 act(player, npc, payload.code());
@@ -57,6 +74,19 @@ public final class Menu {
             var child = s.haveChild(me.id(), them.id(), World.childName(new Random()));
             child.ifPresent(c -> World.spawn((ServerLevel) player.level(), c, npc.blockPosition()));
             reply = child.isPresent() ? "У нас пополнение в семье!" : "Это возможно только в браке (до 3 детей).";
+        } else if (code == ActionPayload.FAMILY) {
+            family(player, them);
+            return;
+        } else if (code == ActionPayload.TRADE) {
+            reply = trade(player, npc, them);
+        } else if (code == ActionPayload.MOVE) {
+            if (s.stageBetween(me.id(), them.id()) == Stage.SPOUSES || them.parentA() != null
+                    && (them.parentA().equals(me.id()) || them.parentB().equals(me.id()))) {
+                npc.setHomeTo(player.blockPosition(), 24);
+                reply = "Теперь мой дом здесь.";
+            } else {
+                reply = "Переехать к тебе может только семья.";
+            }
         } else {
             return;
         }
@@ -66,6 +96,36 @@ public final class Menu {
 
     private static net.minecraft.server.MinecraftServer context(ServerPlayer player) {
         return ((ServerLevel) player.level()).getServer();
+    }
+
+    private static String trade(ServerPlayer player, Resident npc, Person them) {
+        if (!them.adult(World.society().day())) return "Я ещё слишком мал для торговли.";
+        Item goods = switch (them.profession()) {
+            case "farmer" -> Items.BREAD; case "fisher" -> Items.COD; case "smith" -> Items.IRON_INGOT;
+            case "builder" -> Items.OAK_PLANKS; case "trader" -> Items.APPLE; default -> null;
+        };
+        if (goods == null) return "Мне нечего продать.";
+        var held = player.getItemInHand(InteractionHand.MAIN_HAND);
+        if (!held.is(Items.EMERALD)) return "Возьми изумруд в основную руку.";
+        int count = switch (them.profession()) {
+            case "smith" -> 1; case "builder" -> 8; default -> 3;
+        } + npc.takeStock();
+        if (!player.hasInfiniteMaterials()) held.shrink(1);
+        ItemStack stack = new ItemStack(goods, count);
+        if (!player.getInventory().add(stack)) player.spawnAtLocation((ServerLevel) player.level(), stack);
+        return "Держи, всё свежее.";
+    }
+
+    private static void family(ServerPlayer player, Person p) {
+        if (!ServerPlayNetworking.canSend(player, FamilyPayload.TYPE)) return;
+        Society s = World.society();
+        FamilyTree own = FamilyTree.of(s, p.id());
+        var grand = own.parents().stream().flatMap(x -> FamilyTree.of(s, x.id()).parents().stream()).toList();
+        var grandchildren = own.children().stream().flatMap(x -> s.children(x.id()).stream()).toList();
+        String middle = p.firstName() + own.spouse().map(x -> "  ♥  " + x.firstName()).orElse("");
+        String tree = "Дедушки и бабушки: " + names(grand) + "\nРодители: " + names(own.parents())
+                + "\n" + middle + "\nДети: " + names(own.children()) + "\nВнуки: " + names(grandchildren);
+        ServerPlayNetworking.send(player, new FamilyPayload(tree));
     }
 
     public static String describe(Society s, Person p) {

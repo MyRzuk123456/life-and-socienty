@@ -24,7 +24,7 @@ public final class Society {
         return p;
     }
 
-    void rename(UUID id, String first, String last) {
+    public void rename(UUID id, String first, String last) {
         Person p = get(id);
         people.put(id, new Person(id, first, last, p.sex(), p.birthDay(), p.profession(), p.trait(),
                 p.player(), p.parentA(), p.parentB(), p.skinTone(), p.hairColor()));

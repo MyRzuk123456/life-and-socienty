@@ -4,6 +4,11 @@ import dev.lifesociety.core.SettlementPlanner;
 import dev.lifesociety.core.SettlementPlanner.Plot;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.block.state.properties.BedPart;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -30,6 +35,7 @@ public final class Builder {
                     fill(level, base, -1, 1, -2, -1, 1, 2, Blocks.SPRUCE_PLANKS);
                     fill(level, base, 1, 1, -2, 1, 1, 2, Blocks.SPRUCE_PLANKS);
                     fill(level, base, 0, 2, -2, 0, 2, 2, Blocks.SPRUCE_PLANKS);
+                    bed(level, base);
                 }
                 case CAMPFIRE -> set(level, base, Blocks.CAMPFIRE);
                 case STORAGE -> { set(level, base, Blocks.CHEST); set(level, base.east(2), Blocks.HAY_BLOCK); }
@@ -69,8 +75,19 @@ public final class Builder {
         for (int dx : new int[] {-3, 3})
             for (int dz : new int[] {-3, 3}) fill(level, base, dx, 0, dz, dx, height - 1, dz, corner);
         fill(level, base, 0, 0, 3, 0, 1, 3, Blocks.AIR);
-        set(level, base.offset(-2, 0, -2), Blocks.TORCH);
-        set(level, base.offset(2, 0, -2), Blocks.TORCH);
+        set(level, base.offset(0, 0, -2), Blocks.TORCH);
+        for (int x : new int[] {-2, 2}) {
+            bed(level, base.offset(x, 0, -1));
+            bed(level, base.offset(x, 0, 2));
+        }
+    }
+
+    /** Кровать изголовьем на север; foot — нижняя часть. */
+    private static void bed(ServerLevel level, BlockPos foot) {
+        var state = BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace("red_bed")).defaultBlockState()
+                .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH);
+        level.setBlock(foot, state.setValue(BlockStateProperties.BED_PART, BedPart.FOOT), Block.UPDATE_CLIENTS);
+        level.setBlock(foot.north(), state.setValue(BlockStateProperties.BED_PART, BedPart.HEAD), Block.UPDATE_CLIENTS);
     }
 
     private static void fill(ServerLevel level, BlockPos base, int x1, int y1, int z1, int x2, int y2, int z2, Block block) {

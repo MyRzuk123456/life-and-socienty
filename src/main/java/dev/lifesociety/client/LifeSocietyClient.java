@@ -1,7 +1,15 @@
 package dev.lifesociety.client;
 
 import dev.lifesociety.ChooseGenderPayload;
+import com.mojang.blaze3d.platform.InputConstants;
 import dev.lifesociety.GenderData;
+import dev.lifesociety.net.FamilyPayload;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.renderer.entity.player.AvatarRenderer;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.resources.Identifier;
 import dev.lifesociety.net.OpenMenuPayload;
 import dev.lifesociety.world.ModEntities;
 import net.minecraft.client.renderer.entity.EntityRenderers;
@@ -14,6 +22,23 @@ public final class LifeSocietyClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        KeyMapping menu = KeyMappingHelper.registerKeyMapping(
+                new KeyMapping("key.lifesociety.menu", InputConstants.KEY_K, KeyMapping.Category.MISC));
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            while (menu.consumeClick()) {
+                if (client.player != null) client.gui.setScreen(new CharacterScreen());
+            }
+        });
+        LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
+            if (renderer instanceof AvatarRenderer<?> avatar) {
+                helper.register(new ChestLayer<>(avatar, new ChestLayer.Source<AvatarRenderState>() {
+                    @Override public int size(AvatarRenderState state) { return Looks.of(state.id).chest(); }
+                    @Override public Identifier texture(AvatarRenderState state) { return state.skin.body().texturePath(); }
+                }));
+            }
+        });
+        ClientPlayNetworking.registerGlobalReceiver(FamilyPayload.TYPE,
+                (payload, context) -> context.client().gui.setScreen(new FamilyScreen(payload.tree())));
         EntityRenderers.register(ModEntities.RESIDENT, ResidentRenderer::new);
         ClientPlayNetworking.registerGlobalReceiver(OpenMenuPayload.TYPE,
                 (payload, context) -> context.client().gui.setScreen(new NpcScreen(payload)));

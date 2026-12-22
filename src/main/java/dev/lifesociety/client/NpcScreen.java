@@ -35,7 +35,10 @@ public final class NpcScreen extends Screen {
         if (data.next() > 0) add(left, y, i++, NEXT[data.next()], ActionPayload.ADVANCE);
         // Симпатия, пара, супруги: ступени 3-5.
         if (data.stage() >= 3) add(left, y, i++, "Расстаться", ActionPayload.BREAK_UP);
-        if (data.stage() == 5) add(left, y, i, "Завести ребёнка", ActionPayload.CHILD);
+        if (data.stage() == 5) add(left, y, i++, "Завести ребёнка", ActionPayload.CHILD);
+        add(left, y, i++, "Торговать", ActionPayload.TRADE);
+        add(left, y, i++, "Переехать сюда", ActionPayload.MOVE);
+        add(left, y, i, "Семья", ActionPayload.FAMILY);
     }
 
     private void add(int left, int top, int index, String label, int code) {

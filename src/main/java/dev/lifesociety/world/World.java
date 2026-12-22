@@ -69,6 +69,18 @@ public final class World {
         List<UUID> npcs = society.people().stream()
                 .filter(p -> !p.player() && !society.dead(p.id())).map(Person::id).toList();
         society.simulateDay(npcs);
+        // Загруженные супруги переезжают в один дом.
+        for (UUID id : npcs) {
+            if (society.get(id).sex() != Sex.FEMALE) continue;
+            FamilyTree.of(society, id).spouse().filter(x -> !x.player()).ifPresent(spouse -> {
+                for (ServerLevel level : server.getAllLevels()) {
+                    if (level.getEntity(id) instanceof Resident a && level.getEntity(spouse.id()) instanceof Resident b
+                            && a.home() != null) {
+                        b.setHomeTo(a.home(), 24);
+                    }
+                }
+            });
+        }
         // Дети у NPC появляются, только когда родитель загружен: иначе некуда поставить ребёнка.
         Random random = new Random();
         for (UUID id : npcs) {
@@ -85,11 +97,24 @@ public final class World {
     }
 
     public static String childName(Random r) {
-        String[] names = {"Саша", "Женя", "Валя", "Шура"};
-        return names[r.nextInt(names.length)];
+        return "?";
+    }
+
+    /** Пол ребёнка выбирается ядром, поэтому имя даётся после рождения. */
+    public static Person named(Person child) {
+        if (!child.firstName().equals("?")) return child;
+        String[] names = child.sex() == Sex.FEMALE
+                ? new String[] {"Мила", "Вера", "Злата", "Нина", "Яна"}
+                : new String[] {"Мирон", "Лев", "Глеб", "Савва", "Олег"};
+        String last = child.lastName();
+        if (child.sex() == Sex.FEMALE && last.endsWith("ой")) last = last.substring(0, last.length() - 2) + "ая";
+        if (child.sex() == Sex.MALE && last.endsWith("ая")) last = last.substring(0, last.length() - 2) + "ой";
+        society.rename(child.id(), names[new Random().nextInt(names.length)], last);
+        return society.get(child.id());
     }
 
     public static void spawn(ServerLevel level, Person person, BlockPos pos) {
+        person = named(person);
         Resident entity = ModEntities.RESIDENT.create(level, EntitySpawnReason.COMMAND);
         if (entity == null) return;
         entity.setUUID(person.id());

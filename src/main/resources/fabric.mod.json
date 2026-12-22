@@ -17,5 +17,8 @@
     "minecraft": "~26.3",
     "java": ">=25",
     "fabric-api": "*"
-  }
+  },
+  "mixins": [
+    "lifesociety.mixins.json"
+  ]
 }

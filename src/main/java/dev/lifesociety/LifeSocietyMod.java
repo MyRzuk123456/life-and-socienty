@@ -3,6 +3,7 @@ package dev.lifesociety;
 import dev.lifesociety.net.Menu;
 import dev.lifesociety.world.LifeCommands;
 import dev.lifesociety.world.ModEntities;
+import dev.lifesociety.world.Natural;
 import dev.lifesociety.world.World;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -14,6 +15,7 @@ public final class LifeSocietyMod implements ModInitializer {
         GenderData.init();
         ModEntities.init();
         World.init();
+        Natural.init();
         Menu.init();
         LifeCommands.init();
         PayloadTypeRegistry.serverboundPlay().register(ChooseGenderPayload.TYPE, ChooseGenderPayload.CODEC);

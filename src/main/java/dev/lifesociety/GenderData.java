@@ -16,6 +16,13 @@ public final class GenderData {
                     .copyOnDeath()
                     .syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all()));
 
+    public static final AttachmentType<Integer> LOOK = AttachmentRegistry.create(
+            Identifier.fromNamespaceAndPath("lifesociety", "look"),
+            builder -> builder
+                    .persistent(Codec.INT)
+                    .copyOnDeath()
+                    .syncWith(ByteBufCodecs.INT, AttachmentSyncPredicate.all()));
+
     /** Обращение к методу гарантирует регистрацию при запуске. */
     public static void init() {}
 }
