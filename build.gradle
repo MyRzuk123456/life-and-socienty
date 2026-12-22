@@ -17,3 +17,11 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
     options.release = 25
 }
+
+// CoreTest — обычная программа с main, а не JUnit: запускаем её отдельной задачей.
+tasks.named('test') { enabled = false }
+def coreTest = tasks.register('coreTest', JavaExec) {
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'CoreTest'
+}
+tasks.named('check') { dependsOn coreTest }
