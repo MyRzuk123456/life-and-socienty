@@ -3,6 +3,7 @@ package dev.lifesociety.client;
 import dev.lifesociety.ChooseGenderPayload;
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.lifesociety.GenderData;
+import dev.lifesociety.Look;
 import dev.lifesociety.net.FamilyPayload;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback;
@@ -32,7 +33,7 @@ public final class LifeSocietyClient implements ClientModInitializer {
         LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
             if (renderer instanceof AvatarRenderer<?> avatar) {
                 helper.register(new ChestLayer<>(avatar, new ChestLayer.Source<AvatarRenderState>() {
-                    @Override public int size(AvatarRenderState state) { return Looks.of(state.id).chest(); }
+                    @Override public Look look(AvatarRenderState state) { return Looks.of(state.id); }
                     @Override public Identifier texture(AvatarRenderState state) { return state.skin.body().texturePath(); }
                 }));
             }

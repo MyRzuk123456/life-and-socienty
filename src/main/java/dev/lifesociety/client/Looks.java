@@ -10,10 +10,10 @@ public final class Looks {
         var level = Minecraft.getInstance().level;
         var entity = level == null ? null : level.getEntity(entityId);
         if (entity == null) return Look.defaults(false);
-        Integer code = entity.getAttached(GenderData.LOOK);
+        Long code = entity.getAttached(GenderData.LOOK);
         boolean female = Boolean.TRUE.equals(entity.getAttached(GenderData.FEMALE));
         if (code == null) return Look.defaults(female);
         Look look = Look.unpack(code);
-        return female ? look : new Look(0, look.build(), look.height());
+        return female ? look : new Look(0, 0, 0, 0, 0, look.build(), look.stature());
     }
 }

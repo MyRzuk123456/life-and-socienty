@@ -1,11 +1,32 @@
 package dev.lifesociety;
 
-/** Косметические настройки одним числом: грудь 0..3, телосложение 0..2, рост 0..2. */
-public record Look(int chest, int build, int height) {
-    public static Look defaults(boolean female) { return new Look(female ? 2 : 0, 1, 1); }
-    public int pack() { return chest + 10 * build + 100 * height; }
-    public static Look unpack(int code) {
-        return new Look(clamp(code % 10, 3), clamp(code / 10 % 10, 2), clamp(code / 100, 2));
+import java.util.Random;
+
+/** Косметические настройки. Размер 0..100 %, остальные — в указанных пределах. */
+public record Look(int size, int separation, int lift, int depth, int rotation, int build, int stature) {
+    public static Look defaults(boolean female) { return new Look(female ? 50 : 0, 0, 0, 0, 5, 1, 1); }
+
+    /** Постоянная «случайная» внешность NPC: одно и то же число даёт один и тот же результат. */
+    public static Look random(long seed) {
+        Random r = new Random(seed);
+        return new Look(25 + r.nextInt(56), r.nextInt(5) - 2, r.nextInt(5) - 2, -r.nextInt(5), r.nextInt(11), 1, 1);
     }
-    private static int clamp(int v, int max) { return Math.max(0, Math.min(max, v)); }
+
+    public long pack() {
+        long[] v = {size, separation + 10, lift + 10, depth + 10, rotation, build, stature};
+        long out = 0;
+        for (int i = 0; i < v.length; i++) out |= v[i] << (7 * i);
+        return out;
+    }
+
+    /** Значения вне пределов (например, от чужого клиента) обрезаются. */
+    public static Look unpack(long c) {
+        return new Look(field(c, 0, 0, 0, 100), field(c, 1, 10, -10, 10), field(c, 2, 10, -10, 10),
+                field(c, 3, 10, -10, 10), field(c, 4, 0, 0, 30), field(c, 5, 0, 0, 2), field(c, 6, 0, 0, 2));
+    }
+
+    private static int field(long code, int index, int offset, int min, int max) {
+        int value = (int) ((code >>> (7 * index)) & 127) - offset;
+        return Math.max(min, Math.min(max, value));
+    }
 }

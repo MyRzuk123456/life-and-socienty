@@ -1,5 +1,6 @@
 package dev.lifesociety.client;
 
+import dev.lifesociety.Look;
 import dev.lifesociety.world.Resident;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelLayers;
@@ -18,6 +19,7 @@ public final class ResidentRenderer
         boolean female;
         boolean child;
         int skin;
+        Look look;
     }
 
     private final HumanoidModel<State> wide;
@@ -28,7 +30,7 @@ public final class ResidentRenderer
         wide = model;
         slim = new HumanoidModel<>(context.bakeLayer(ModelLayers.PLAYER_SLIM));
         addLayer(new ChestLayer<>(this, new ChestLayer.Source<State>() {
-            @Override public int size(State state) { return state.female && !state.child ? 2 : 0; }
+            @Override public Look look(State state) { return state.female && !state.child ? state.look : null; }
             @Override public Identifier texture(State state) { return getTextureLocation(state); }
         }));
     }
@@ -42,6 +44,7 @@ public final class ResidentRenderer
         state.female = entity.female();
         state.skin = entity.skin();
         state.child = entity.child();
+        state.look = Look.random(entity.getUUID().getLeastSignificantBits());
     }
 
     @Override

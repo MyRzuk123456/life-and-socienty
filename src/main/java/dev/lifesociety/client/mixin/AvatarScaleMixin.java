@@ -17,7 +17,7 @@ public abstract class AvatarScaleMixin {
             at = @At("TAIL"))
     private void lifesociety$scale(AvatarRenderState state, PoseStack pose, CallbackInfo info) {
         Look look = Looks.of(state.id);
-        float height = 1 + (look.height() - 1) * 0.05F;
+        float height = 1 + (look.stature() - 1) * 0.05F;
         float width = height * (1 + (look.build() - 1) * 0.08F);
         pose.scale(width, height, width);
     }
