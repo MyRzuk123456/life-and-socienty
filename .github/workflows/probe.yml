@@ -13,10 +13,9 @@ jobs:
       - run: |
           CP=$(cat build/cp.txt)
           for j in $(tr ':' '\n' < build/cp.txt | grep -iE 'minecraft'); do unzip -Z1 $j; done | grep '\.class$' | grep -v '\$' | sed 's/.class$//' > all.txt
-          for n in EntityType 'EntityType\$Builder' PathfinderMob Mob SavedData SavedDataType HumanoidMobRenderer LivingEntityRenderer HumanoidRenderState HumanoidModel ModelLayers Commands CommandSourceStack ServerLevel Level SimpleWaterloggedBlock MoveThroughVillageGoal OpenDoorGoal MeleeAttackGoal NearestAttackableTargetGoal RandomStrollGoal FloatGoal SynchedEntityData EntityDataSerializers SimpleContainer; do
-            f=$(grep -E "/${n%%\\*}$" all.txt | grep '^net/minecraft' | head -1); [ -n "$f" ] || { echo "MISSING $n"; continue; }
-            s=""; case "$n" in *'$'*) s='$'${n#*\$};; esac
-            echo "### $f$s"; javap -cp "$CP" -protected "$(echo $f | tr / .)$s" | grep -v lambda
+          for n in AvatarRenderer LivingEntityRenderer AvatarRenderState LivingEntityRenderState RenderLayer RenderLayerParent PlayerModel OrderedSubmitNodeCollector ModelPart CubeListBuilder RenderTypes KeyMapping 'KeyMapping$Category' AbstractClientPlayer PlayerSkin Blocks BedBlock CropBlock LivingEntity LevelChunk Inventory ClientAsset BlockState; do
+            b=${n%%'$'*}; f=$(grep -E "/$b$" all.txt | grep '^net/minecraft' | head -1); [ -n "$f" ] || { echo "MISSING $n"; continue; }
+            s=""; case "$n" in *'$'*) s='$'${n#*'$'};; esac
+            echo "### $f$s"; if [ $b = Blocks ]; then javap -cp "$CP" "$(echo $f | tr / .)" | grep -E 'BED|WHEAT'; else javap -cp "$CP" -protected "$(echo $f | tr / .)$s" | grep -v lambda; fi
           done
-          echo "### FABRIC"; for c in net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents; do javap -cp "$CP" $c; done
-          for j in $(tr ':' '\n' < build/cp.txt | grep -iE 'fabric'); do unzip -Z1 $j | grep -E '(EntityRenderer|DefaultAttribute|EntityModelLayer|ModelLayer)[A-Za-z]*Registry\.class|CreativeModeTab' ; done
+          echo "### FABRIC"; for j in $(tr ':' '\n' < build/cp.txt | grep -i fabric); do for c in $(unzip -Z1 $j | grep -E '(LayerRegistration|KeyMappingHelper|KeyBindingHelper)[A-Za-z]*\.class' | sed 's/.class$//' | tr / .); do javap -cp "$CP" $c; done; done; true
