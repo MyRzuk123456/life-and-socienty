@@ -66,8 +66,8 @@ public final class ChestLayer<S extends HumanoidRenderState, M extends HumanoidM
         getParentModel().body.translateAndRotate(pose);
         pose.translate(side * (2 + look.separation() * 0.1F) / 16F, (2 - look.lift() * 0.2F) / 16F,
                 (-2 - look.depth() * 0.1F) / 16F);
-        pose.mulPose(Axis.YP.rotationDegrees(-side * look.rotation()));
-        pose.mulPose(Axis.XP.rotationDegrees(-10 * amount));
+        pose.rotate(Axis.YP.rotationDegrees(-side * look.rotation()));
+        pose.rotate(Axis.XP.rotationDegrees(-10 * amount));
         pose.scale(1, 0.8F + 0.3F * amount, 0.8F * amount);
         renderColoredCutoutModel(model, source.texture(state), pose, collector, light, state, -1, 0);
         pose.popPose();
