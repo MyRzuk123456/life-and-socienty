@@ -33,6 +33,29 @@ public final class Society {
         return b == null ? Stage.STRANGERS : b.stage;
     }
 
+    /** Регистрирует игрока под его настоящим UUID. */
+    public Person ensurePlayer(UUID id, String name, Sex sex) {
+        Person old = people.get(id);
+        Person p = new Person(id, name, "", sex, old != null ? old.birthDay() : day - 25L * Person.DAYS_PER_YEAR,
+                "player", Trait.FRIENDLY, true, null, null, 0, 0);
+        people.put(id, p);
+        return p;
+    }
+
+    public Person find(UUID id) { return people.get(id); }
+    public boolean dead(UUID id) { return "dead".equals(get(id).profession()); }
+
+    /** Умерший остаётся в семейном дереве, а его партнёр снова свободен. */
+    public void die(UUID id) {
+        Person p = get(id);
+        people.put(id, new Person(id, p.firstName(), p.lastName(), p.sex(), p.birthDay(), "dead", p.trait(),
+                false, p.parentA(), p.parentB(), p.skinTone(), p.hairColor()));
+        bonds.forEach((k, b) -> {
+            if ((k.a().equals(id) || k.b().equals(id)) && b.stage.ordinal() >= Stage.CRUSH.ordinal())
+                b.stage = Stage.FRIENDS;
+        });
+    }
+
     /** Каждое действие засчитывается не чаще раза в игровой день. */
     public boolean interact(UUID from, UUID to, Action action) {
         Bond b = bond(from, to);
