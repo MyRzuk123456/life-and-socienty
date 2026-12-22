@@ -1,0 +1,22 @@
+name: probe
+on: { push: { branches: [probe] } }
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '25' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '9.6.0' }
+      - run: gradle compileJava printCp --no-daemon -q
+      - run: |
+          CP=$(cat build/cp.txt)
+          for j in $(tr ':' '\n' < build/cp.txt | grep -iE 'minecraft'); do unzip -Z1 $j; done | grep '\.class$' | grep -v '\$' | sed 's/.class$//' > all.txt
+          for n in EntityType 'EntityType\$Builder' PathfinderMob Mob SavedData SavedDataType HumanoidMobRenderer LivingEntityRenderer HumanoidRenderState HumanoidModel ModelLayers Commands CommandSourceStack ServerLevel Level SimpleWaterloggedBlock MoveThroughVillageGoal OpenDoorGoal MeleeAttackGoal NearestAttackableTargetGoal RandomStrollGoal FloatGoal SynchedEntityData EntityDataSerializers SimpleContainer; do
+            f=$(grep -E "/${n%%\\*}$" all.txt | grep '^net/minecraft' | head -1); [ -n "$f" ] || { echo "MISSING $n"; continue; }
+            s=""; case "$n" in *'$'*) s='$'${n#*\$};; esac
+            echo "### $f$s"; javap -cp "$CP" -protected "$(echo $f | tr / .)$s" | grep -v lambda
+          done
+          echo "### FABRIC"; for c in net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents; do javap -cp "$CP" $c; done
+          for j in $(tr ':' '\n' < build/cp.txt | grep -iE 'fabric'); do unzip -Z1 $j | grep -E '(EntityRenderer|DefaultAttribute|EntityModelLayer|ModelLayer)[A-Za-z]*Registry\.class|CreativeModeTab' ; done

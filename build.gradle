@@ -25,3 +25,8 @@ def coreTest = tasks.register('coreTest', JavaExec) {
     mainClass = 'CoreTest'
 }
 tasks.named('check') { dependsOn coreTest }
+tasks.register('printCp') {
+    def cp = sourceSets.main.compileClasspath
+    def out = layout.buildDirectory.file('cp.txt')
+    doLast { out.get().asFile.text = cp.asPath }
+}
