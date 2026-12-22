@@ -11,6 +11,8 @@ public final class Society {
 
     public Society(long seed) { random = new Random(seed); }
     public long day() { return day; }
+    /** Только для нового общества: отсчёт начинается с текущего дня мира. */
+    public void startAt(long worldDay) { if (people.isEmpty()) day = worldDay; }
     public Collection<Person> people() { return Collections.unmodifiableCollection(people.values()); }
     public Person get(UUID id) { return Objects.requireNonNull(people.get(id), "Неизвестный персонаж"); }
     public Bond bond(UUID x, UUID y) { return bonds.computeIfAbsent(Pair.of(x, y), k -> new Bond()); }

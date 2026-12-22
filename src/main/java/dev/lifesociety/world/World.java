@@ -28,6 +28,7 @@ public final class World {
             Path file = file(server);
             try {
                 society = Files.exists(file) ? SaveCodec.load(file, System.nanoTime()) : new Society(System.nanoTime());
+                society.startAt(server.overworld().getOverworldClockTime() / 24000L);
             } catch (IOException e) {
                 // Лучше не запускать мир, чем молча затереть повреждённое сохранение.
                 throw new UncheckedIOException(e);
