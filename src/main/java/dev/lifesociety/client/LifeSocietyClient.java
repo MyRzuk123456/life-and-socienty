@@ -32,6 +32,7 @@ public final class LifeSocietyClient implements ClientModInitializer {
         });
         LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
             if (renderer instanceof AvatarRenderer<?> avatar) {
+                helper.register(new WaistLayer<>(avatar, (AvatarRenderState state) -> state.skin.body().texturePath()));
                 helper.register(new ChestLayer<>(avatar, new ChestLayer.Source<AvatarRenderState>() {
                     @Override public Look look(AvatarRenderState state) { return Looks.of(state.id); }
                     @Override public Identifier texture(AvatarRenderState state) { return state.skin.body().texturePath(); }

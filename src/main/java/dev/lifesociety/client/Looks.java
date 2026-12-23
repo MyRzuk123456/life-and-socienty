@@ -14,6 +14,6 @@ public final class Looks {
         boolean female = Boolean.TRUE.equals(entity.getAttached(GenderData.FEMALE));
         if (code == null) return Look.defaults(female);
         Look look = Look.unpack(code);
-        return female ? look : new Look(0, 0, 0, 0, 0, look.build(), look.stature());
+        return female ? look : new Look(0, 0, 0, 0, 0, look.build(), look.stature(), 0);
     }
 }

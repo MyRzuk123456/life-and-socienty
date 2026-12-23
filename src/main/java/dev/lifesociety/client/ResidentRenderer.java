@@ -29,6 +29,7 @@ public final class ResidentRenderer
         super(context, new HumanoidModel<>(context.bakeLayer(ModelLayers.PLAYER)), 0.5F);
         wide = model;
         slim = new HumanoidModel<>(context.bakeLayer(ModelLayers.PLAYER_SLIM));
+        addLayer(new WaistLayer<>(this, this::getTextureLocation));
         addLayer(new ChestLayer<>(this, new ChestLayer.Source<State>() {
             @Override public Look look(State state) { return state.female && !state.child ? state.look : null; }
             @Override public Identifier texture(State state) { return getTextureLocation(state); }

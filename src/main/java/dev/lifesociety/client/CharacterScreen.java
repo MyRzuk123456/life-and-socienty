@@ -45,12 +45,12 @@ public final class CharacterScreen extends Screen {
             options.setCameraType(CameraType.THIRD_PERSON_FRONT);
         }
         int x = width - W - 8;
-        int y = Math.max(2, height / 2 - 112);
+        int y = Math.max(2, height / 2 - 123);
         addRenderableWidget(new StringWidget(x, y, W, 12, title, font));
         y += 14;
         button(x, y, "Пол: " + (female ? "женский" : "мужской"), () -> {
             female = !female;
-            look = new Look(female ? 50 : 0, 0, 0, 0, 5, look.build(), look.stature());
+            look = new Look(female ? 50 : 0, 0, 0, 0, 5, look.build(), look.stature(), 0);
         });
         if (female) {
             slider(x, y += 21, v -> "Размер груди: " + v + "%", 0, 100, look.size(),
@@ -63,11 +63,16 @@ public final class CharacterScreen extends Screen {
                     v -> set(look.size(), look.separation(), look.lift(), v, look.rotation()));
             slider(x, y += 21, v -> "Поворот: " + v + "°", 0, 30, look.rotation(),
                     v -> set(look.size(), look.separation(), look.lift(), look.depth(), v));
+            slider(x, y += 21, v -> "Талия: " + (v == 0 ? "обычная" : "уже на " + v), 0, 10, look.waist(), v -> {
+                look = new Look(look.size(), look.separation(), look.lift(), look.depth(), look.rotation(),
+                        look.build(), look.stature(), v);
+                send();
+            });
         }
         button(x, y += 21, "Телосложение: " + BUILD[look.build()], () -> look = new Look(look.size(),
-                look.separation(), look.lift(), look.depth(), look.rotation(), (look.build() + 1) % 3, look.stature()));
+                look.separation(), look.lift(), look.depth(), look.rotation(), (look.build() + 1) % 3, look.stature(), look.waist()));
         button(x, y += 21, "Рост: " + STATURE[look.stature()], () -> look = new Look(look.size(),
-                look.separation(), look.lift(), look.depth(), look.rotation(), look.build(), (look.stature() + 1) % 3));
+                look.separation(), look.lift(), look.depth(), look.rotation(), look.build(), (look.stature() + 1) % 3, look.waist()));
         addRenderableWidget(Button.builder(Component.literal("Семья"),
                         b -> ClientPlayNetworking.send(new ActionPayload(-1, ActionPayload.FAMILY)))
                 .bounds(x, y += 21, W, 20).build());
@@ -82,7 +87,7 @@ public final class CharacterScreen extends Screen {
     }
 
     private void set(int size, int separation, int lift, int depth, int rotation) {
-        look = new Look(size, separation, lift, depth, rotation, look.build(), look.stature());
+        look = new Look(size, separation, lift, depth, rotation, look.build(), look.stature(), look.waist());
         send();
     }
 
